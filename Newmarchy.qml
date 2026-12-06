@@ -61,6 +61,9 @@ Panel {
   property var seen: ({})
   property var expanded: ({})
   property var items: []
+  // Nothing is written to the state file before it has been read, so a
+  // tick made by detection at startup can't overwrite the ones you made.
+  property bool seenReady: false
   property int cursor: 0
   property bool cursorActive: false
   // The checklist split by section, for the section headers; each item keeps
@@ -136,6 +139,8 @@ Panel {
   }
 
   function saveSeen(next) {
+    if (!root.seenReady)
+      return;
     root.seen = next;
     seenFile.setText(N.serializeSeen(next));
   }
@@ -148,6 +153,13 @@ Panel {
   function toggleSeen(item) {
     if (item)
       root.setChecked([item.id], !item.seen);
+  }
+
+  function markSeenReady() {
+    if (root.seenReady)
+      return;
+    root.seenReady = true;
+    root.applyDetection();
   }
 
   function toggleAll() {
@@ -260,7 +272,7 @@ Panel {
   // Ticks what bin/newmarchy-detect has seen you use, at most once per item
   // (see N.applyDetected), so an untick sticks.
   function applyDetection() {
-    if (!root.notes || root.detectedSignals.length === 0)
+    if (!root.seenReady || !root.notes || root.detectedSignals.length === 0)
       return;
     var result = N.applyDetected(root.seen, root.notes.tag, F.detectedIds(root.notes, root.detectedSignals));
     if (result.ticked.length > 0)
@@ -469,8 +481,14 @@ Panel {
     watchChanges: true
     atomicWrites: true
     printErrors: false
-    onLoaded: root.seen = N.parseSeen(text())
-    onLoadFailed: root.seen = ({})
+    onLoaded: {
+      root.seen = N.parseSeen(text());
+      root.markSeenReady();
+    }
+    onLoadFailed: {
+      root.seen = ({});
+      root.markSeenReady();
+    }
     onFileChanged: reload()
   }
 

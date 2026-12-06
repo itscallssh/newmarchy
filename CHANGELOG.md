@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.4 — 2026-12-06
+
+- Drop the comma left behind when the notes credit a line after one
+  ("…says, by @dhh in #19659"); 12 of the 4.6 post's lines ended in one.
+- Find the release you run on a release candidate (4.6.0rc1-1 is
+  v4.6.0-rc1) and on the edge channel (4.6.0.r12.g1a2b3c-1 is v4.6.0).
+- Read the state file before writing it, so a tick made by detection at
+  startup can no longer overwrite the ticks you made.
+
 ## 1.7.3 — 2026-12-06
 
 - Offer the fingerprint setup only where Omarchy finds a reader, and start
